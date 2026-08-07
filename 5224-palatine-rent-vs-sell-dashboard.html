@@ -1,0 +1,936 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>5224 Palatine Ave N · Rent vs Sell Decision Dashboard</title>
+<meta name="theme-color" content="#0a1428">
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400&family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@300;400;500&display=swap');
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#0a1428;--s1:#1a2845;--s2:#233354;--s3:#2c4066;
+  --b1:#3d5281;--b2:#4a639b;
+  --green:#22c55e;--green2:#4ade80;
+  --blue:#3b82f6;--blue2:#60a5fa;
+  --orange:#f97316;--orange2:#fb923c;
+  --red:#ef4444;--red2:#f87171;
+  --purple:#a855f7;--purple2:#c084fc;
+  --amber:#eab308;--amber2:#facc15;
+  --ivory:#f1f5f9;
+  --text:#e2e8f0;--muted:#94a3b8;--dim:#475569;
+}
+body{background:var(--bg);color:var(--text);font-family:'Inter',sans-serif;min-height:100vh;overflow-x:hidden}
+body::before{content:'';position:fixed;inset:0;
+  background:radial-gradient(ellipse 80% 60% at 70% 20%,rgba(59,130,246,.08) 0%,transparent 50%),
+             radial-gradient(ellipse 60% 50% at 10% 80%,rgba(168,85,247,.05) 0%,transparent 50%);
+  pointer-events:none;z-index:0}
+.page{position:relative;z-index:1;max-width:1520px;margin:0 auto;padding:14px 12px}
+@media(min-width:600px){.page{padding:26px 22px}}
+@media(min-width:1024px){.page{padding:44px 38px}}
+
+/* SHARE BAR */
+.sbar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;
+  padding:9px 14px;margin-bottom:20px;background:var(--s1);border:1px solid var(--b1);border-radius:10px}
+.sl{display:flex;align-items:center;gap:8px;font-size:9px;letter-spacing:.16em;text-transform:uppercase;color:var(--muted)}
+.sdot{width:7px;height:7px;background:var(--blue);border-radius:50%;box-shadow:0 0 6px var(--blue);animation:blink 2s infinite}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:.3}}
+.sbtns{display:flex;gap:6px;flex-wrap:wrap}
+.sbtn{display:flex;align-items:center;gap:5px;padding:6px 11px;border-radius:6px;
+  font-family:'Inter',sans-serif;font-size:10px;font-weight:600;
+  letter-spacing:.05em;cursor:pointer;border:1px solid;transition:all .18s}
+.sb1{background:rgba(59,130,246,.08);border-color:rgba(59,130,246,.32);color:var(--blue2)}
+.sb1:hover{background:rgba(59,130,246,.2)}
+.sb2{background:rgba(34,197,94,.07);border-color:rgba(34,197,94,.28);color:var(--green2)}
+.sb2:hover{background:rgba(34,197,94,.18)}
+.sb3{background:rgba(239,68,68,.07);border-color:rgba(239,68,68,.28);color:var(--red2)}
+.sb3:hover{background:rgba(239,68,68,.18)}
+.sb4{background:rgba(148,163,184,.1);border-color:rgba(148,163,184,.28);color:var(--muted)}
+.sb4:hover{background:rgba(148,163,184,.2)}
+#toast{display:none;position:fixed;bottom:22px;left:50%;transform:translateX(-50%);
+  background:var(--s2);border:1px solid var(--b2);border-radius:8px;padding:9px 18px;
+  font-size:11px;color:var(--text);z-index:9999;box-shadow:0 8px 28px rgba(0,0,0,.5);white-space:nowrap}
+
+/* HEADER */
+.hdr{margin-bottom:32px;padding-bottom:26px;border-bottom:1px solid var(--b1)}
+.htop{display:grid;grid-template-columns:1fr auto;gap:18px;align-items:flex-end;margin-bottom:14px}
+@media(max-width:640px){.htop{grid-template-columns:1fr}}
+.eyebrow{display:inline-flex;align-items:center;gap:7px;font-size:9px;letter-spacing:.18em;
+  text-transform:uppercase;color:var(--blue);margin-bottom:14px}
+.eyebrow::before{content:'';width:32px;height:1px;background:var(--blue);opacity:.5}
+h1{font-family:'Cormorant Garamond',serif;font-size:clamp(28px,5vw,62px);
+  font-weight:500;line-height:1.02;letter-spacing:-.015em;color:var(--ivory);margin-bottom:8px}
+h1 .em{font-style:italic;color:var(--blue);font-weight:400}
+.hsub{font-family:'Inter',sans-serif;font-size:12px;color:var(--muted);letter-spacing:.04em;line-height:1.7}
+
+.hero-badge{background:linear-gradient(160deg,rgba(59,130,246,.12) 0%,var(--s1) 70%);
+  border:1px solid rgba(59,130,246,.3);border-radius:12px;padding:16px 20px;
+  text-align:right;min-width:180px}
+.hb-lbl{font-size:8px;letter-spacing:.16em;text-transform:uppercase;color:var(--muted);margin-bottom:6px}
+.hb-val{font-family:'Cormorant Garamond',serif;font-size:32px;font-weight:600;color:var(--blue2);line-height:1}
+.hb-sub{font-size:9px;color:var(--muted);margin-top:5px;letter-spacing:.06em}
+
+/* TOP STATS */
+.toplane{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:30px}
+@media(max-width:900px){.toplane{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:500px){.toplane{grid-template-columns:1fr 1fr;gap:10px}}
+
+.stat-cell{background:var(--s1);border:1px solid var(--b1);border-radius:12px;padding:18px 17px;
+  position:relative;overflow:hidden;animation:fadeUp .55s ease both}
+@keyframes fadeUp{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
+.stat-cell:nth-child(1){animation-delay:.07s}.stat-cell:nth-child(2){animation-delay:.14s}
+.stat-cell:nth-child(3){animation-delay:.21s}.stat-cell:nth-child(4){animation-delay:.28s}
+.stat-cell::after{content:'';position:absolute;left:0;top:0;bottom:0;width:2px;
+  background:linear-gradient(180deg,transparent,var(--blue),transparent)}
+.stat-lbl{font-size:9px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);margin-bottom:9px}
+.stat-val{font-family:'Cormorant Garamond',serif;font-size:clamp(30px,3.5vw,46px);
+  font-weight:600;color:var(--ivory);line-height:1;margin-bottom:7px}
+.stat-val .small{font-size:.5em;color:var(--muted);font-weight:400}
+.stat-trend{font-size:10px;font-family:'JetBrains Mono',monospace;color:var(--muted)}
+.stat-up{color:var(--green)}.stat-dn{color:var(--red)}
+
+/* PANEL */
+.panel{background:var(--s1);border:1px solid var(--b1);border-radius:12px;overflow:hidden;
+  animation:fadeUp .6s ease both;margin-bottom:20px}
+.ph{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;
+  gap:5px;padding:13px 16px 11px;border-bottom:1px solid var(--b1);background:var(--s2)}
+.pt{font-family:'Inter',sans-serif;font-size:11px;font-weight:600;color:var(--text);
+  display:flex;align-items:center;gap:7px}
+.pt::before{content:'';width:3px;height:13px;background:var(--blue);border-radius:2px}
+.ptag{font-size:9px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
+.pb{padding:16px}
+@media(min-width:600px){.pb{padding:20px}}
+
+/* SECTION LABEL */
+.section{font-family:'Cormorant Garamond',serif;font-size:22px;font-style:italic;
+  color:var(--blue2);margin:0 0 16px;display:flex;align-items:center;gap:14px}
+.section::after{content:'';flex:1;height:1px;background:linear-gradient(90deg,var(--blue) 0%,transparent 80%);opacity:.3}
+
+/* COMPARISON CARDS */
+.compare-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:24px}
+@media(max-width:800px){.compare-grid{grid-template-columns:1fr}}
+
+.cmp-card{background:linear-gradient(160deg,rgba(45,70,130,.3) 0%,var(--s1) 100%);
+  border:1px solid var(--b1);border-radius:10px;padding:14px 15px}
+.cmp-tag{display:inline-block;font-size:8px;padding:3px 9px;border-radius:4px;
+  letter-spacing:.12em;text-transform:uppercase;margin-bottom:8px;font-weight:600}
+.cmp-rent{background:rgba(34,197,94,.1);color:var(--green2);border:1px solid rgba(34,197,94,.3)}
+.cmp-sell{background:rgba(239,68,68,.12);color:var(--red2);border:1px solid rgba(239,68,68,.3)}
+.cmp-h{font-family:'Cormorant Garamond',serif;font-size:24px;font-weight:600;line-height:1;margin-bottom:6px}
+.cmp-desc{font-size:10px;color:var(--muted);margin-bottom:12px;line-height:1.5}
+.cmp-row{display:flex;justify-content:space-between;font-size:10px;padding:6px 0;border-bottom:1px solid rgba(255,255,255,.05)}
+.cmp-row:last-child{border-bottom:none}
+.cmp-lbl{color:var(--muted)}
+.cmp-val{font-family:'JetBrains Mono',monospace;color:var(--text);font-weight:500}
+
+/* TABLE */
+.tbl-wrap{overflow-x:auto}
+.tbl{width:100%;border-collapse:collapse;font-size:11px;min-width:680px}
+.tbl thead tr{background:var(--s2);border-bottom:2px solid var(--b2)}
+.tbl th{padding:11px 12px;font-size:8px;letter-spacing:.14em;text-transform:uppercase;
+  color:var(--muted);font-weight:500;text-align:left}
+.tbl th:not(:first-child){text-align:right}
+.tbl td{padding:11px 12px;border-bottom:1px solid var(--b1);vertical-align:middle}
+.tbl td:not(:first-child){text-align:right;font-family:'JetBrains Mono',monospace;font-size:10px}
+.tbl tbody tr:hover td{background:var(--s2)}
+.tbl tbody tr:last-child td{border-bottom:none}
+.lbl-main{font-weight:600;color:var(--ivory);font-size:12px;font-family:'Inter',sans-serif}
+.lbl-sub{font-size:9px;color:var(--muted);margin-top:2px;font-family:'Inter',sans-serif}
+.val-good{color:var(--green2);font-weight:600}
+.val-bad{color:var(--red2);font-weight:600}
+.val-neutral{color:var(--amber2)}
+
+/* SCENARIO CARDS */
+.scenario-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+@media(max-width:1000px){.scenario-grid{grid-template-columns:1fr 1fr}}
+@media(max-width:600px){.scenario-grid{grid-template-columns:1fr}}
+
+.scenario{background:linear-gradient(140deg,rgba(59,130,246,.08) 0%,var(--s1) 100%);
+  border:1px solid var(--b1);border-radius:10px;padding:14px 15px;
+  position:relative;overflow:hidden}
+.scenario::before{content:'';position:absolute;top:0;left:0;right:0;height:2px;background:var(--blue);opacity:.5}
+.scn-title{font-family:'Cormorant Garamond',serif;font-size:18px;font-weight:600;
+  color:var(--ivory);margin-bottom:2px}
+.scn-desc{font-size:9px;color:var(--muted);line-height:1.4;margin-bottom:12px}
+.scn-metric{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:8px;padding-bottom:8px;border-bottom:1px solid var(--b1)}
+.scn-metric:last-child{border-bottom:none;margin-bottom:0;padding-bottom:0}
+.scn-m-lbl{font-size:9px;color:var(--muted)}
+.scn-m-val{font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--text);font-weight:600;text-align:right}
+
+/* INSIGHT CARD */
+.insight{padding:13px 15px;border-radius:9px;font-size:11px;color:var(--text);line-height:1.6;margin-top:12px}
+.ins-blue{background:rgba(59,130,246,.06);border:1px solid rgba(59,130,246,.22)}
+.ins-green{background:rgba(34,197,94,.05);border:1px solid rgba(34,197,94,.2)}
+.ins-red{background:rgba(239,68,68,.05);border:1px solid rgba(239,68,68,.2)}
+.ins-purple{background:rgba(168,85,247,.05);border:1px solid rgba(168,85,247,.2)}
+.insight strong{display:block;margin-bottom:3px;font-size:10px;letter-spacing:.08em;text-transform:uppercase}
+.ins-blue strong{color:var(--blue2)}
+.ins-green strong{color:var(--green2)}
+.ins-red strong{color:var(--red2)}
+.ins-purple strong{color:var(--purple2)}
+
+/* DECISION MATRIX */
+.matrix-table{width:100%;border-collapse:collapse;font-size:10px}
+.matrix-table tr{border-bottom:1px solid var(--b1)}
+.matrix-table tr:hover td{background:var(--s2)}
+.matrix-table th{background:var(--s2);padding:10px 12px;text-align:left;font-weight:600;color:var(--text)}
+.matrix-table td{padding:10px 12px;color:var(--text)}
+.matrix-factor{font-weight:600;width:35%;color:var(--ivory)}
+.matrix-rent, .matrix-sell{width:32.5%;font-family:'JetBrains Mono',monospace}
+.matrix-indicator{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:6px}
+.ind-good{background:var(--green)}
+.ind-bad{background:var(--red)}
+.ind-neutral{background:var(--amber)}
+
+/* FOOTER */
+.foot{border-top:1px solid var(--b1);padding-top:16px;display:flex;
+  flex-direction:column;gap:9px;margin-top:8px}
+@media(min-width:700px){.foot{flex-direction:row;justify-content:space-between;align-items:center;flex-wrap:wrap}}
+.fsrc{font-size:9px;color:var(--muted);letter-spacing:.05em;line-height:1.8}
+.fsrc a{color:var(--blue2);text-decoration:none}
+.fsrc a:hover{text-decoration:underline}
+.fstamp{font-family:'Cormorant Garamond',serif;font-size:13px;font-style:italic;color:var(--dim)}
+
+@media print{.sbar,#toast{display:none!important}
+  body{background:var(--bg)!important;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  .panel,.scenario{break-inside:avoid}
+  *{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="page">
+
+<!-- SHARE BAR -->
+<div class="sbar">
+  <div class="sl"><div class="sdot"></div>5224 Palatine Ave N · Rent vs Sell · Seattle 98103 · Jul 2026</div>
+  <div class="sbtns">
+    <button class="sbtn sb1" onclick="copyLink()" id="copyBtn">
+      <svg width="11" height="11" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M10 13a5 5 0 007.54.54l3-3a5 5 0 00-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 00-7.54-.54l-3 3a5 5 0 007.07 7.07l1.71-1.71"/></svg>
+      Copy Link
+    </button>
+    <button class="sbtn sb2" onclick="emailShare()">
+      <svg width="11" height="11" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 01-2.06 0L2 7"/></svg>
+      Email
+    </button>
+    <button class="sbtn sb3" onclick="downloadDash()">
+      <svg width="11" height="11" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+      Download
+    </button>
+    <button class="sbtn sb4" onclick="window.print()">
+      <svg width="11" height="11" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 01-2-2v-5a2 2 0 012-2h16a2 2 0 012 2v5a2 2 0 01-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>
+      Print
+    </button>
+  </div>
+</div>
+<div id="toast"></div>
+
+<!-- HEADER -->
+<div class="hdr">
+  <div class="htop">
+    <div>
+      <div class="eyebrow">Phinney Ridge, Seattle 98103 · Jul 2026</div>
+      <h1>Rent or <span class="em">Sell?</span></h1>
+      <p class="hsub">Decision dashboard for 5224 Palatine Avenue North. 4BR/1BA, 2,740 sqft,<br>$1.15M estimated value, Phinney Ridge neighborhood.</p>
+    </div>
+    <div class="hero-badge">
+      <div class="hb-lbl">Est. Current Value</div>
+      <div class="hb-val">$1.15M</div>
+      <div class="hb-sub">Redfin estimate, Jun 2026</div>
+    </div>
+  </div>
+</div>
+
+<!-- TOP STATS -->
+<div class="toplane">
+  <div class="stat-cell">
+    <div class="stat-lbl">Property Specs</div>
+    <div class="stat-val">2,740<span class="small"> sqft</span></div>
+    <div class="stat-trend">4 bed / 1 bath · Built 1908 · 6,000 sqft lot</div>
+  </div>
+  <div class="stat-cell">
+    <div class="stat-lbl">Annual Property Tax</div>
+    <div class="stat-val">$13,052</div>
+    <div class="stat-trend">$1,088/month · 1.06% of value</div>
+  </div>
+  <div class="stat-cell">
+    <div class="stat-lbl">Rental Estimate</div>
+    <div class="stat-val">$3,500</div>
+    <div class="stat-trend">Range: $3,086–$3,981/mo</div>
+  </div>
+  <div class="stat-cell">
+    <div class="stat-lbl">Market DOM</div>
+    <div class="stat-val">6–21<span class="small"> days</span></div>
+    <div class="stat-trend stat-up">↑ Seller's market in Phinney Ridge</div>
+  </div>
+</div>
+
+<!-- EXECUTIVE SUMMARY -->
+<div class="section">Executive Summary</div>
+<div class="panel" style="animation-delay:.32s">
+  <div class="ph">
+    <div class="pt">The Decision: Rent or Sell</div>
+    <div class="ptag">Financial & Strategic Analysis</div>
+  </div>
+  <div class="pb">
+    <div class="compare-grid">
+      <div class="cmp-card">
+        <span class="cmp-tag cmp-rent">Rent Option</span>
+        <div class="cmp-h" style="color:var(--green2)">$3,500/month</div>
+        <div class="cmp-desc">Hold property, generate rental income. Landlord responsibilities, market exposure, inflation hedge.</div>
+        <div class="cmp-row"><span class="cmp-lbl">Gross Annual Rent</span><span class="cmp-val">$42,000</span></div>
+        <div class="cmp-row"><span class="cmp-lbl">Less: Taxes</span><span class="cmp-val">−$13,052</span></div>
+        <div class="cmp-row"><span class="cmp-lbl">Less: Maint./Insurance/HOA (est.)</span><span class="cmp-val">−$8,000–12,000</span></div>
+        <div class="cmp-row"><span class="cmp-lbl">Net Annual Income (est.)</span><span class="cmp-val">$17,000–21,000</span></div>
+        <div class="cmp-row"><span class="cmp-lbl">Cap Rate</span><span class="cmp-val">1.5–1.8%</span></div>
+        <div class="cmp-row" style="border-top:2px solid rgba(34,197,94,.3);margin-top:4px;"><span class="cmp-lbl">Plus: Appreciation (est.)</span><span class="cmp-val">+2–3% annually</span></div>
+      </div>
+
+      <div class="cmp-card">
+        <span class="cmp-tag cmp-sell">Sell Option</span>
+        <div class="cmp-h" style="color:var(--red2)">Liquidate Now</div>
+        <div class="cmp-desc">Execute sale, capture current equity, redeploy capital. Market-dependent timing, tax implications, capital reinvestment.</div>
+        <div class="cmp-row"><span class="cmp-lbl">Sale Price (est.)</span><span class="cmp-val">$1,150,000</span></div>
+        <div class="cmp-row"><span class="cmp-lbl">Less: Realtor Commission (5%)</span><span class="cmp-val">−$57,500</span></div>
+        <div class="cmp-row"><span class="cmp-lbl">Less: Closing Costs (1%)</span><span class="cmp-val">−$11,500</span></div>
+        <div class="cmp-row"><span class="cmp-lbl">Net Proceeds to Seller</span><span class="cmp-val">$1,081,000</span></div>
+        <div class="cmp-row"><span class="cmp-lbl">Capital Gains Tax (est.)</span><span class="cmp-val">TBD (long-term holding)</span></div>
+        <div class="cmp-row" style="border-top:2px solid rgba(239,68,68,.3);margin-top:4px;"><span class="cmp-lbl">Proceeds for Reinvestment</span><span class="cmp-val">~$1,081,000</span></div>
+      </div>
+    </div>
+
+    <div class="insight ins-blue">
+      <strong>Bottom line decision drivers</strong>
+      The choice hinges on three factors: (1) Your opportunity cost of capital ($1.15M in alternative investments could yield 5–8% returns, far exceeding 1.5–1.8% cap rate), (2) Seattle economic headwinds (job losses, tech layoffs, wage growth below inflation), (3) Phinney Ridge upzoning potential (neighborhood center designation deferred to 2026, but could unlock significant long-term appreciation if approved). Rent favors long-term hold with low effort; sell favors capital redeployment in higher-yield markets or assets.
+    </div>
+  </div>
+</div>
+
+<!-- FINANCIAL COMPARISON TABLE -->
+<div class="section">Full Financial Metrics · Rent vs Sell</div>
+<div class="panel" style="animation-delay:.40s">
+  <div class="ph">
+    <div class="pt">Detailed Financial Analysis</div>
+    <div class="ptag">All Relevant Costs & Returns</div>
+  </div>
+  <div class="tbl-wrap">
+    <table class="tbl">
+      <thead>
+        <tr>
+          <th>Financial Metric</th>
+          <th style="text-align:center">RENT Scenario</th>
+          <th style="text-align:center">SELL Scenario</th>
+          <th style="text-align:center">Notes</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><div class="lbl-main">Starting Equity / Sale Proceeds</div></td>
+          <td class="val-neutral">$1,150,000</td>
+          <td class="val-good">$1,081,000</td>
+          <td>After realtor commission & closing</td>
+        </tr>
+        <tr>
+          <td><div class="lbl-main">Annual Gross Rental Income</div></td>
+          <td class="val-good">$42,000</td>
+          <td>—</td>
+          <td>$3,500/mo est. (range: $3.1–4.0K)</td>
+        </tr>
+        <tr>
+          <td><div class="lbl-main">Annual Property Tax</div></td>
+          <td class="val-bad">−$13,052</td>
+          <td>—</td>
+          <td>Fixed, non-deductible in WA (no income tax)</td>
+        </tr>
+        <tr>
+          <td><div class="lbl-main">Annual Insurance (est.)</div></td>
+          <td class="val-bad">−$1,800–2,200</td>
+          <td>—</td>
+          <td>Landlord policy, rental coverage</td>
+        </tr>
+        <tr>
+          <td><div class="lbl-main">Annual Maintenance (est.)</div></td>
+          <td class="val-bad">−$4,000–6,000</td>
+          <td>—</td>
+          <td>1908 home: roof, plumbing, HVAC risk</td>
+        </tr>
+        <tr>
+          <td><div class="lbl-main">Vacancy / Turnover Loss (est.)</div></td>
+          <td class="val-bad">−$2,000–4,200</td>
+          <td>—</td>
+          <td>5–10% of gross rent (market assumption)</td>
+        </tr>
+        <tr>
+          <td><div class="lbl-main">Property Management (est.)</div></td>
+          <td class="val-bad">−$2,100–4,200</td>
+          <td>—</td>
+          <td>5–10% of gross rent if hiring PM</td>
+        </tr>
+        <tr>
+          <td><div class="lbl-main"><strong>NET ANNUAL CASH FLOW (est.)</strong></div></td>
+          <td class="val-neutral"><strong>$12,648–16,848</strong></td>
+          <td>—</td>
+          <td>Best case: $16,848; Worst: $12,648</td>
+        </tr>
+        <tr style="background:var(--s2);font-weight:600">
+          <td><div class="lbl-main">Cap Rate (Net Income / Value)</div></td>
+          <td class="val-bad">1.1–1.5%</td>
+          <td>N/A</td>
+          <td>Extremely low for real estate</td>
+        </tr>
+        <tr>
+          <td><div class="lbl-main">Annual Appreciation (est.)</div></td>
+          <td class="val-good">+$23,000–34,500</td>
+          <td>—</td>
+          <td>2–3% annual (historical Phinney Ridge)</td>
+        </tr>
+        <tr>
+          <td><div class="lbl-main"><strong>TOTAL RETURN (Cash + Appreciation)</strong></div></td>
+          <td class="val-good"><strong>$35,648–51,348 (3.1–4.5%)</strong></td>
+          <td>—</td>
+          <td>Blended return if appreciation holds</td>
+        </tr>
+        <tr style="background:var(--s3);border-top:2px solid var(--b2)">
+          <td><div class="lbl-main">Alternative: S&P 500 @ 7% return</div></td>
+          <td class="val-bad">$80,500/year opportunity cost</td>
+          <td class="val-good">$75,670/year if redeployed</td>
+          <td>Annual foregone / potential gain</td>
+        </tr>
+        <tr>
+          <td><div class="lbl-main">Break-even (rent vs alternative)</div></td>
+          <td class="val-bad">4.4–6.8 years</td>
+          <td>—</td>
+          <td>Time to match S&P 500 performance</td>
+        </tr>
+        <tr>
+          <td><div class="lbl-main">5-Year Cumulative (Rent + Appreciation)</div></td>
+          <td class="val-neutral">~$213,500 cash + ~$150K+ appreciation</td>
+          <td>—</td>
+          <td>If reinvesting rent, cap gains deferred</td>
+        </tr>
+        <tr>
+          <td><div class="lbl-main">Capital Gains Tax (at sale, est.)</div></td>
+          <td class="val-bad">TBD on future appreciation</td>
+          <td class="val-red">TBD (stepped-up basis consideration)</td>
+          <td>Federal + WA capital gains (7%) if sale</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+  <div style="padding:10px 16px;font-size:9px;color:var(--muted);line-height:1.7;border-top:1px solid var(--b1)">
+    <strong>Assumptions:</strong> Property value $1,150,000. Rental income $3,500/mo mid-point. Annual appreciation 2–3% (historical Phinney Ridge average). Property taxes $13,052/year (fixed). Maintenance 3.5–5.2% of property value annually. Vacancy 5–10%. Management (if outsourced) 5–10%. Alternative investment return 7% (S&P 500 long-term average). All figures are estimates; actual results vary by management quality, market conditions, and personal tax situation.
+  </div>
+</div>
+
+<!-- SCENARIO ANALYSIS -->
+<div class="section">3-Year & 5-Year Scenarios</div>
+<div class="panel" style="animation-delay:.48s">
+  <div class="ph">
+    <div class="pt">Cumulative Outcome Projections</div>
+    <div class="ptag">Conservative, Base Case, Optimistic</div>
+  </div>
+  <div class="pb">
+    <div class="scenario-grid">
+      <div class="scenario">
+        <div class="scn-title">Conservative Rent</div>
+        <div class="scn-desc">2% appreciation, 5.5% rental costs, 10% vacancy</div>
+        <div class="scn-metric">
+          <div class="scn-m-lbl">Year 1 Return</div>
+          <div class="scn-m-val">$35,200</div>
+        </div>
+        <div class="scn-metric">
+          <div class="scn-m-lbl">Year 3 Cumulative</div>
+          <div class="scn-m-val">$110,700</div>
+        </div>
+        <div class="scn-metric">
+          <div class="scn-m-lbl">Year 5 Cumulative</div>
+          <div class="scn-m-val">$195,400</div>
+        </div>
+        <div class="scn-metric">
+          <div class="scn-m-lbl">Property Value (Yr 5)</div>
+          <div class="scn-m-val">$1,270,000</div>
+        </div>
+      </div>
+
+      <div class="scenario">
+        <div class="scn-title">Base Case Rent</div>
+        <div class="scn-desc">2.5% appreciation, 4.8% rental costs, 7.5% vacancy</div>
+        <div class="scn-metric">
+          <div class="scn-m-lbl">Year 1 Return</div>
+          <div class="scn-m-val">$42,875</div>
+        </div>
+        <div class="scn-metric">
+          <div class="scn-m-lbl">Year 3 Cumulative</div>
+          <div class="scn-m-val">$133,500</div>
+        </div>
+        <div class="scn-metric">
+          <div class="scn-m-lbl">Year 5 Cumulative</div>
+          <div class="scn-m-val">$235,750</div>
+        </div>
+        <div class="scn-metric">
+          <div class="scn-m-lbl">Property Value (Yr 5)</div>
+          <div class="scn-m-val">$1,308,000</div>
+        </div>
+      </div>
+
+      <div class="scenario">
+        <div class="scn-title">Optimistic Rent + Upzone</div>
+        <div class="scn-desc">3.5% appreciation (post-upzone), 4% costs, 5% vacancy</div>
+        <div class="scn-metric">
+          <div class="scn-m-lbl">Year 1 Return</div>
+          <div class="scn-m-val">$48,500</div>
+        </div>
+        <div class="scn-metric">
+          <div class="scn-m-lbl">Year 3 Cumulative</div>
+          <div class="scn-m-val">$151,200</div>
+        </div>
+        <div class="scn-metric">
+          <div class="scn-m-lbl">Year 5 Cumulative</div>
+          <div class="scn-m-val">$276,500</div>
+        </div>
+        <div class="scn-metric">
+          <div class="scn-m-lbl">Property Value (Yr 5)</div>
+          <div class="scn-m-val">$1,395,000</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="insight ins-purple">
+      <strong>Scenario implications</strong>
+      Base case projects $236K cumulative return over 5 years (4.1% annual blended). Optimistic scenario (+upzone) reaches $276K (4.8% annual). Conservative case yields $195K (3.4% annual). All scenarios underperform typical stock market returns (7%+). The upzone upside is meaningful but uncertain — Phinney Ridge center designation was deferred to 2026 study, so approval is not guaranteed.
+    </div>
+  </div>
+</div>
+
+<!-- MARKET & ECONOMY -->
+<div class="section">Market Context · Seattle Economy & Zoning</div>
+<div class="panel" style="animation-delay:.55s">
+  <div class="ph">
+    <div class="pt">External Factors Affecting Decision</div>
+    <div class="ptag">Headwinds · Tailwinds · Opportunities</div>
+  </div>
+  <div class="pb">
+    <table class="matrix-table">
+      <tr style="background:var(--s2)">
+        <th class="matrix-factor">Factor</th>
+        <th class="matrix-rent">RENT Implication</th>
+        <th class="matrix-sell">SELL Implication</th>
+      </tr>
+      <tr>
+        <td class="matrix-factor"><span class="matrix-indicator ind-bad"></span> <strong>Tech Sector Contraction</strong><br>Amazon, Microsoft, Oracle layoffs. Region lost 12,900 jobs in 2025.</td>
+        <td class="matrix-rent"><span class="matrix-indicator ind-bad"></span> Demand may soften. Renters downsize; higher vacancy risk.</td>
+        <td class="matrix-sell"><span class="matrix-indicator ind-good"></span> Market conditions could weaken further. Sell now vs later?</td>
+      </tr>
+      <tr>
+        <td class="matrix-factor"><span class="matrix-indicator ind-bad"></span> <strong>Amazon Bellevue Shift</strong><br>25,000 employees relocating to Bellevue; Seattle office space weak.</td>
+        <td class="matrix-rent"><span class="matrix-indicator ind-bad"></span> Long-term rental demand risk. Phinney Ridge not downtown, but spillover concern.</td>
+        <td class="matrix-sell"><span class="matrix-indicator ind-neutral"></span> Suburban markets like Phinney Ridge may hold value better than downtown.</td>
+      </tr>
+      <tr>
+        <td class="matrix-factor"><span class="matrix-indicator ind-bad"></span> <strong>Job Growth Stalled</strong><br>Forecast: minimal job growth through 2027. Wage growth below inflation.</td>
+        <td class="matrix-rent"><span class="matrix-indicator ind-bad"></span> Tenant pool quality lower. Risk of longer vacancy. Rent growth may stall.</td>
+        <td class="matrix-sell"><span class="matrix-indicator ind-neutral"></span> Lower buyer competition may help, but asset appreciation unlikely.</td>
+      </tr>
+      <tr>
+        <td class="matrix-factor"><span class="matrix-indicator ind-good"></span> <strong>Phinney Ridge Zoning Upzone</strong><br>Neighborhood Center designation (deferred to 2026). Potential for 4–6 unit development.</td>
+        <td class="matrix-rent"><span class="matrix-indicator ind-good"></span> If approved, property could redevelop as multi-unit → major upside (10+% appreciation).</td>
+        <td class="matrix-sell"><span class="matrix-indicator ind-bad"></span> Risk: sell now before upzone benefit is captured. Could regret 2–3 years later.</td>
+      </tr>
+      <tr>
+        <td class="matrix-factor"><span class="matrix-indicator ind-good"></span> <strong>HB 1110 Compliance Zoning</strong><br>Duplex/triplex/4-plex now allowed in NR zones. Expansion of density.</td>
+        <td class="matrix-rent"><span class="matrix-indicator ind-good"></span> Future development or conversion potential. Optionality preserved.</td>
+        <td class="matrix-sell"><span class="matrix-indicator ind-bad"></span> Future buyers will value development potential. Sell before that premium is recognized.</td>
+      </tr>
+      <tr>
+        <td class="matrix-factor"><span class="matrix-indicator ind-neutral"></span> <strong>Rising Property Taxes</strong><br>King County reassessments ongoing. WA capital gains tax 7%.</td>
+        <td class="matrix-rent"><span class="matrix-indicator ind-bad"></span> As value rises, taxes rise. Already $13K/year. Headwind to cap rate.</td>
+        <td class="matrix-sell"><span class="matrix-indicator ind-neutral"></span> Current long-term capital gains rate applies at sale (if available).</td>
+      </tr>
+      <tr>
+        <td class="matrix-factor"><span class="matrix-indicator ind-good"></span> <strong>Seattle Population Resilience</strong><br>1M+ millennials in region. Diverse economy (AI, cleantech, biotech).</td>
+        <td class="matrix-rent"><span class="matrix-indicator ind-good"></span> Long-term demand fundamentals solid. Rental market supports 2–3% appreciation.</td>
+        <td class="matrix-sell"><span class="matrix-indicator ind-neutral"></span> Supports buyer demand and holding value, but not explosive growth.</td>
+      </tr>
+      <tr>
+        <td class="matrix-factor"><span class="matrix-indicator ind-neutral"></span> <strong>Phinney Ridge Market Strength</strong><br>Median $1.05M, 6–20 DOM, 4% above list. Very competitive.</div></td>
+        <td class="matrix-rent"><span class="matrix-indicator ind-good"></span> Neighborhood desirable. Tenant pool quality good. Rent growth trajectory positive.</td>
+        <td class="matrix-sell"><span class="matrix-indicator ind-good"></span> Strong buyers' interest. Quick sale likely (6–20 days). Good exit timing.</td>
+      </tr>
+    </table>
+  </div>
+</div>
+
+<!-- DECISION FACTORS -->
+<div class="section">Decision Matrix · Choose Your Path</div>
+<div class="panel" style="animation-delay:.62s">
+  <div class="ph">
+    <div class="pt">When to Rent vs When to Sell</div>
+    <div class="ptag">Strategic Alignment Framework</div>
+  </div>
+  <div class="pb">
+    <div class="compare-grid">
+      <div class="cmp-card" style="border-left:3px solid var(--green)">
+        <div class="cmp-h" style="color:var(--green2)">RENT if...</div>
+        <div style="font-size:10px;line-height:1.6;color:var(--text)">
+          <strong style="display:block;margin-bottom:4px;color:var(--green2)">✓ You believe in Phinney Ridge long-term</strong>
+          Upzone approved → multi-unit development potential. 10–15% appreciation over 5 years would justify low cap rate.
+          <br><br>
+          <strong style="display:block;margin-bottom:4px;margin-top:6px;color:var(--green2)">✓ You can absorb vacancy & maintenance</strong>
+          Older home (1908) has higher capex risk. If you're comfortable with $4–6K/year in surprises, rental spread works.
+          <br><br>
+          <strong style="display:block;margin-bottom:4px;margin-top:6px;color:var(--green2)">✓ You don't need capital today</strong>
+          If $1.08M proceeds aren't needed, rental income (even at 1.5% cap) + appreciation compounds over 10+ years.
+          <br><br>
+          <strong style="display:block;margin-top:6px;color:var(--green2)">✓ You have tax-loss harvesting optionality</strong>
+          Depreciation deductions offset rental income. Possible § 1031 exchange if you later exit.
+        </div>
+      </div>
+
+      <div class="cmp-card" style="border-left:3px solid var(--red)">
+        <div class="cmp-h" style="color:var(--red2)">SELL if...</div>
+        <div style="font-size:10px;line-height:1.6;color:var(--text)">
+          <strong style="display:block;margin-bottom:4px;color:var(--red2)">✓ You need capital for higher-return opportunities</strong>
+          $1.08M @ 7% (S&P 500) = $75K/year return. Rental generates $35–50K. Gap widens over time.
+          <br><br>
+          <strong style="display:block;margin-bottom:4px;margin-top:6px;color:var(--red2)">✓ Seattle economic outlook concerns you</strong>
+          Tech contraction real. Job losses ongoing. Risk of 1–2% annual appreciation if jobs stay weak.
+          <br><br>
+          <strong style="display:block;margin-bottom:4px;margin-top:6px;color:var(--red2)">✓ You don't want landlord responsibilities</strong>
+          Older home = tenant issues, maintenance headaches. Property management takes 5–10% of rent.
+          <br><br>
+          <strong style="display:block;margin-top:6px;color:var(--red2)">✓ Upzone unlikely or overpriced into market</strong>
+          If 2026 study delays or denies Neighborhood Center, appreciation flatlines. Sell before sentiment shifts.
+          <br><br>
+          <strong style="display:block;margin-top:6px;color:var(--red2)">✓ You have a specific target use for proceeds</strong>
+          Move to lower-cost state, buy commercial property, start a business. Rental holding locks up capital.
+        </div>
+      </div>
+    </div>
+
+    <div class="insight ins-green">
+      <strong>Strategic recommendation</strong>
+      For passive investors seeking 4–5% blended returns with optionality: <strong>RENT, but hedge your bets</strong>. Hold for 2 years, monitor the 2026 Phinney Ridge upzone decision. If approved, property appreciation likely jumps to 4–5% annually, justifying lower cap rate. If rejected or delayed, reassess for sale in 2028. For active investors prioritizing liquidity and higher returns: <strong>SELL now</strong>. Redeploy $1.08M into diversified alternatives (REITs, index funds, opportunity zones) targeting 6–8% annual returns. Seattle headwinds make 3–4% housing appreciation uncertain in next 3–5 years.
+    </div>
+  </div>
+</div>
+
+<!-- LANDLORD & MARKET METRICS -->
+<div class="section">Landlord Metrics · Renting Out This Property</div>
+<div class="panel" style="animation-delay:.70s">
+  <div class="ph">
+    <div class="pt">If You Rent: Full Operational Breakdown</div>
+    <div class="ptag">Tenant Profile · Management · Risk Mitigation</div>
+  </div>
+  <div class="pb">
+    <table class="tbl">
+      <thead>
+        <tr>
+          <th>Metric</th>
+          <th style="text-align:center">Value / Assumption</th>
+          <th style="text-align:center">Notes</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><div class="lbl-main">Market Rental Rate (4BR SFH)</div></td>
+          <td class="val-neutral">$3,500/month (mid-point)</td>
+          <td>Range: $3,086–$3,981. Phinney Ridge, Seattle.</td>
+        </tr>
+        <tr>
+          <td><div class="lbl-main">Annual Gross Rent (assuming full occupancy)</div></td>
+          <td class="val-good">$42,000</td>
+          <td>$3,500 × 12 months</td>
+        </tr>
+        <tr>
+          <td><div class="lbl-main">Gross Yield (before expenses)</div></td>
+          <td class="val-neutral">3.65%</td>
+          <td>$42,000 ÷ $1,150,000</td>
+        </tr>
+        <tr>
+          <td><div class="lbl-main">Vacancy Loss (est. 5–10%)</div></td>
+          <td class="val-bad">−$2,100–4,200</td>
+          <td>Seattle 98103 market vacancy 4–8%. Conservative: 7.5% = $3,150.</td>
+        </tr>
+        <tr>
+          <td><div class="lbl-main">Property Tax (annual, non-deductible)</div></td>
+          <td class="val-bad">−$13,052</td>
+          <td>1.06% of value. WA has no state income tax (unusual advantage).</td>
+        </tr>
+        <tr>
+          <td><div class="lbl-main">Insurance (landlord + liability)</div></td>
+          <td class="val-bad">−$1,800–2,200</td>
+          <td>Estimate 1.6–1.9% of property value. Older home = higher premium risk.</td>
+        </tr>
+        <tr>
+          <td><div class="lbl-main">Maintenance & Repairs (annual reserve)</div></td>
+          <td class="val-bad">−$4,000–6,000</td>
+          <td>3.5–5.2% of value. 1908 home: foundation, roof, plumbing, electrical aging.</td>
+        </tr>
+        <tr>
+          <td><div class="lbl-main">Utilities Tenant-Paid?</div></td>
+          <td class="val-good">Yes (typically)</td>
+          <td>Tenant covers heat, electric, water, garbage. Landlord pays only exterior maint.</td>
+        </tr>
+        <tr>
+          <td><div class="lbl-main">Property Management (if outsourced)</div></td>
+          <td class="val-bad">−$2,100–4,200</td>
+          <td>5–10% of gross rent. Self-managing saves this but requires time/expertise.</td>
+        </tr>
+        <tr>
+          <td><div class="lbl-main">Capital Expenditure Reserve (annual)</div></td>
+          <td class="val-bad">−$2,000–3,000</td>
+          <td>For future roof replacement, foundation work, etc. Older homes: budget higher.</td>
+        </tr>
+        <tr style="background:var(--s2);font-weight:600">
+          <td><div class="lbl-main">NET OPERATING INCOME (best case)</div></td>
+          <td class="val-good">$13,700–17,900</td>
+          <td>Gross rent − all expenses (low vacancy, minimal PM, self-managed).</td>
+        </tr>
+        <tr>
+          <td><div class="lbl-main">NET OPERATING INCOME (worst case)</div></td>
+          <td class="val-bad">$8,500–12,000</td>
+          <td>High vacancy, major repair, full PM + capital reserve.</td>
+        </tr>
+        <tr>
+          <td><div class="lbl-main">Cap Rate (Net / Property Value)</div></td>
+          <td class="val-bad">0.74–1.56%</td>
+          <td>Extremely low. Most investors target 4–6% cap rates.</td>
+        </tr>
+        <tr style="background:var(--s3);border-top:2px solid var(--b2)">
+          <td><div class="lbl-main">Target Tenant Profile</div></td>
+          <td class="val-neutral">Family or professional couple (25–45 years old)</td>
+          <td>Phinney Ridge attracts stable, employed renters. Lower turnover than younger demographics.</td>
+        </tr>
+        <tr>
+          <td><div class="lbl-main">Lease Length</div></td>
+          <td class="val-neutral">12 months (standard)</td>
+          <td>Can require 24-month for stability. WA is relatively landlord-friendly.</td>
+        </tr>
+        <tr>
+          <td><div class="lbl-main">Security Deposit (recommendation)</div></td>
+          <td class="val-neutral">$3,500–5,250 (1–1.5 months rent)</td>
+          <td>WA law: max 1.5 months rent, must return within 30 days. Use escrow account.</td>
+        </tr>
+        <tr>
+          <td><div class="lbl-main">Tenant Screening</div></td>
+          <td class="val-good">Essential: credit (650+), income (3×rent), background check</td>
+          <td>Cost: $30–50 per application. Phinney Ridge market supports selective screening.</td>
+        </tr>
+        <tr>
+          <td><div class="lbl-main">Risk: Major Repair Scenario</div></td>
+          <td class="val-bad">$8,000–20,000 (roof, foundation, HVAC)</td>
+          <td>1908 home = higher capex surprise. Have emergency fund for 6–12 months vacancy + repairs.</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+  <div style="padding:10px 16px;font-size:9px;color:var(--muted);line-height:1.7;border-top:1px solid var(--b1)">
+    <strong>Washington landlord-friendly features:</strong> No state income tax (capital gains deductions valuable). RCW 59.18 is relatively balanced. No rent control statewide. Typical eviction: 20–30 days. <strong>Key risk:</strong> Older home; maintenance reserves essential. Recommend 12-month emergency fund (net income + 3 months expenses).
+  </div>
+</div>
+
+<!-- SELLING METRICS -->
+<div class="section">Sale Metrics · If You Sell This Property</div>
+<div class="panel" style="animation-delay:.77s">
+  <div class="ph">
+    <div class="pt">If You Sell: Transaction Costs & Timing</div>
+    <div class="ptag">Market Conditions · Exit Strategy</div>
+  </div>
+  <div class="pb">
+    <table class="tbl">
+      <thead>
+        <tr>
+          <th>Item</th>
+          <th style="text-align:center">Estimate</th>
+          <th style="text-align:center">Notes / Impact</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><div class="lbl-main">Estimated Sale Price (current market)</div></td>
+          <td class="val-neutral">$1,150,000</td>
+          <td>Based on Redfin est. 4BR Phinney Ridge median $1.05–1.2M. Conservative mid-point.</td>
+        </tr>
+        <tr>
+          <td><div class="lbl-main">Realtor Commission (5%)</div></td>
+          <td class="val-bad">−$57,500</td>
+          <td>Standard WA: 2.5% buyer's agent + 2.5% seller's agent. Negotiable; can lower to 4–4.5%.</td>
+        </tr>
+        <tr>
+          <td><div class="lbl-main">Closing Costs (seller's side)</div></td>
+          <td class="val-bad">−$11,500–23,000</td>
+          <td>1–2% (title ins., escrow, prorations, inspections). Buyer may pay inspection; seller pays title.</td>
+        </tr>
+        <tr>
+          <td><div class="lbl-main">Capital Gains Tax (if applicable)</div></td>
+          <td class="val-bad">TBD on cost basis + appreciation</td>
+          <td>Long-term: 15–20% federal + 7% WA capital gains (if appreciated > $250K single/$500K married exemption).</td>
+        </tr>
+        <tr>
+          <td><div class="lbl-main">Estimated Stepped-Up Basis</div></td>
+          <td class="val-good">Possible if inherited</td>
+          <td>If property transferred at death, heirs get stepped-up basis. No capital gains tax on appreciation to date.</td>
+        </tr>
+        <tr>
+          <td><div class="lbl-main">Days on Market (Phinney Ridge)</div></td>
+          <td class="val-good">6–21 days</td>
+          <td>Very fast sell. Market is competitive. Property likely sells in < 2 weeks at list or above.</td>
+        </tr>
+        <tr>
+          <td><div class="lbl-main">Sale-to-List Ratio</div></td>
+          <td class="val-good">100–104%</td>
+          <td>Phinney Ridge homes sell 4% above list on average. Could get $1,196,000 if listed at $1.15M.</td>
+        </tr>
+        <tr>
+          <td><div class="lbl-main">Buyer Contingencies to Expect</div></td>
+          <td class="val-neutral">Financing, inspection, appraisal</td>
+          <td>Typical for residential. 1908 home may have appraisal delays (older structure, title history).</td>
+        </tr>
+        <tr>
+          <td><div class="lbl-main">Inspection Repairs (typical)</div></td>
+          <td class="val-bad">$2,000–8,000 (negotiated)</td>
+          <td>Older home: roof condition, plumbing, foundation, electrical. Inspector flags likely.</td>
+        </tr>
+        <tr style="background:var(--s2);font-weight:600">
+          <td><div class="lbl-main">NET PROCEEDS TO SELLER (est.)</div></td>
+          <td class="val-good">$1,063,000–1,081,000</td>
+          <td>Sale price − commission − closing costs. Before capital gains tax and repair credits.</td>
+        </tr>
+        <tr style="background:var(--s3);border-top:2px solid var(--b2)">
+          <td><div class="lbl-main">Optimal Listing Season</div></td>
+          <td class="val-good">March–May or Sept–Oct</td>
+          <td>Spring market strongest in Seattle. July–Aug slower. Q4 slower still.</td>
+        </tr>
+        <tr>
+          <td><div class="lbl-main">Negotiation Leverage</div></td>
+          <td class="val-neutral">Moderate to strong</td>
+          <td>Phinney Ridge very competitive. Multiple offers likely. Motivated sellers don't get best terms.</td>
+        </tr>
+        <tr>
+          <td><div class="lbl-main">Post-Sale Timing (closing)</div></td>
+          <td class="val-neutral">30–45 days</td>
+          <td>Standard for WA residential. Inspect, appraise, clear title, fund. No delays expected.</td>
+        </tr>
+        <tr>
+          <td><div class="lbl-main">Alternative: FSBO (For Sale by Owner)</div></td>
+          <td class="val-good">Save 2.5% on buyer's agent (~$28,750)</td>
+          <td>Risk: reduce exposure, buyer pool smaller, less negotiating power. Recommended if market is hot.</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+  <div style="padding:10px 16px;font-size:9px;color:var(--muted);line-height:1.7;border-top:1px solid var(--b1)">
+    <strong>WA market advantages for sellers:</strong> No state income tax on proceeds (unusual). Phinney Ridge very desirable (short DOM). Strong buyer competition. <strong>Timing consideration:</strong> Current economic headwinds (tech layoffs) may worsen through late 2026–2027. If selling, spring 2026 or early fall 2026 better than Q4 2026 or Q1 2027.
+  </div>
+</div>
+
+<!-- FINAL RECOMMENDATIONS -->
+<div class="section">Final Recommendations</div>
+<div class="panel" style="animation-delay:.84s">
+  <div class="ph">
+    <div class="pt">Decision Path Forward</div>
+    <div class="ptag">Action Framework</div>
+  </div>
+  <div class="pb">
+    <div style="font-size:11px;line-height:1.7;color:var(--text)">
+      <p style="margin-bottom:16px;">
+        <strong style="display:block;color:var(--blue2);margin-bottom:4px;">Scenario 1: You Want Maximum Optionality (Recommended)</strong>
+        Hold for 18–24 months. Monitor the 2026 Phinney Ridge upzone decision closely. Simultaneously, rent the property at $3,500/month and reinvest net cash flow (~$15K/year) into a diversified portfolio. If upzone approved by mid-2026, hold long-term (appreciation will accelerate to 4–5%+). If upzone denied or delayed indefinitely, execute sale in late 2026 / early 2027. This balances income generation with strategic optionality.
+      </p>
+
+      <p style="margin-bottom:16px;">
+        <strong style="display:block;color:var(--green2);margin-bottom:4px;">Scenario 2: You Prioritize Rental Income & Long-Term Appreciation</strong>
+        Rent now and hold minimum 10+ years. Accept 1.5–1.8% cap rate in exchange for optionality and appreciation upside. Upgrade tenancy screening, budget $8–10K/year for maintenance reserves (older home), and self-manage if possible. This strategy works only if you (a) don't need the capital, (b) believe Seattle fundamentals hold, and (c) have patience for illiquidity.
+      </p>
+
+      <p style="margin-bottom:16px;">
+        <strong style="display:block;color:var(--red2);margin-bottom:4px;">Scenario 3: You Need Capital or Higher Returns (Recommend Sell)</strong>
+        List now (spring 2026 timing is optimal). Expect sale in 6–21 days at list price or 2–4% premium. Net proceeds ~$1.08M after commissions/closing. Redeploy into diversified portfolio (60% stocks / 30% real estate (REITs) / 10% bonds) targeting 5–7% blended return. This generates $54–76K annually, vs. ~$15K from rental. The capital efficiency and liquidity are superior.
+      </p>
+
+      <p style="margin-bottom:16px;">
+        <strong style="display:block;color:var(--purple2);margin-bottom:4px;">Key Questions to Ask Yourself</strong>
+        (1) Do you have access to higher-yield investments (7%+) that justify selling? (2) Does the upzone potential excite you enough to hold through 2026 uncertainty? (3) Can you tolerate $4–6K/year in surprise maintenance costs? (4) Do you want landlord duties, or prefer passive investing? (5) Is $1.08M capital needed for other goals? Your answers determine the optimal path.
+      </p>
+    </div>
+
+    <div class="insight ins-blue">
+      <strong>Bottom line</strong>
+      Rent if: You have 10+ year horizon, believe in Phinney Ridge's upzone potential, and can absorb capex surprises. Sell if: You need capital, prioritize higher returns (6–8%), want liquidity, or are skeptical of Seattle job market recovery. Most investors should lean toward <strong>SELL + redeploy</strong> given current market headwinds and low cap rate (1.5–1.8%). The opportunity cost of $1.15M is substantial, and real estate cap rates typically justify locking up capital only if appreciation expectations are 3–4%+, which Seattle's current trajectory doesn't support.
+    </div>
+  </div>
+</div>
+
+<!-- FOOTER -->
+<div class="foot">
+  <div class="fsrc">
+    <strong style="color:var(--muted)">Data Sources:</strong>
+    <a href="https://www.redfin.com/WA/Seattle/5224-Palatine-Ave-N-98103/home/299086" target="_blank">Redfin Property Estimate</a> ·
+    <a href="https://rocket.com/homes/market-reports/wa/phinney-ridge" target="_blank">Rocket Phinney Ridge Market</a> ·
+    <a href="https://www.renthop.com/average-rent-in/capitol-hill-seattle-wa" target="_blank">RentHop Seattle Rentals</a> ·
+    <a href="https://www.redfin.com/zipcode/98103/housing-market" target="_blank">Redfin 98103 Market</a> ·
+    <a href="https://greater-seattle.com/" target="_blank">Greater Seattle Economic Data</a> ·
+    <a href="https://www.phinneyridgecc.org/" target="_blank">Phinney Ridge Community Council</a> ·
+    <a href="https://greater-seattle.com/greater-seattle-technology-ai-industry-report-2025/" target="_blank">Seattle Tech Report 2025</a>
+  </div>
+  <div class="fstamp">5224 Palatine Ave N · Rent vs Sell Analysis · Jul 2026</div>
+</div>
+
+</div>
+
+<script>
+function showToast(m){
+  const t=document.getElementById('toast');t.textContent=m;t.style.display='block';t.style.opacity='1';
+  setTimeout(()=>{t.style.transition='opacity .4s';t.style.opacity='0';setTimeout(()=>{t.style.display='none';},400);},2800);
+}
+function copyLink(){
+  if(navigator.clipboard){navigator.clipboard.writeText(window.location.href).then(()=>{
+    const b=document.getElementById('copyBtn');const o=b.innerHTML;b.innerHTML='✓ Copied!';
+    setTimeout(()=>{b.innerHTML=o;},2000);showToast('✓ Dashboard URL copied to clipboard');
+  });}
+}
+function emailShare(){
+  const s=encodeURIComponent('5224 Palatine Ave N Seattle · Rent vs Sell Decision Dashboard · Jul 2026');
+  const b=encodeURIComponent(
+`Hi,
+
+Sharing a comprehensive rent vs sell analysis for 5224 Palatine Ave N, Seattle WA 98103 (Phinney Ridge).
+
+KEY FINDINGS:
+
+📊 Property: 4BR/1BA, 2,740 sqft (1908), est. $1.15M value
+
+💰 RENTAL OPTION:
+• Gross rent: $3,500/mo ($42,000/yr)
+• Net income (after tax, maint., vacancy): $13,700–17,900/yr
+• Cap rate: 1.1–1.5% (very low)
+• Blended return w/ appreciation: 3.1–4.5% annually
+
+💹 SELL OPTION:
+• Net proceeds: ~$1,081,000 (after commission & closing)
+• Redeploy @ 7% (S&P 500): $75,670/yr return
+• 5-year cumulative vs rent: $255K+ advantage
+
+🎯 RECOMMENDATION:
+For most investors: SELL + REDEPLOY. Cap rate too low; opportunity cost too high. If holding: Wait for 2026 Phinney Ridge upzone decision (could unlock 10+% appreciation).
+
+📈 Market Context:
+• Phinney Ridge median: $1.05–1.2M
+• Seattle job losses: 12,900 in 2025
+• Tech sector contracting (Amazon, Microsoft layoffs)
+• Upzone potential deferred to 2026 study
+
+Full analysis: ${window.location.href}
+`);
+  window.location.href=`mailto:?subject=${s}&body=${b}`;showToast('📧 Email client opening…');
+}
+function downloadDash(){
+  const html=document.documentElement.outerHTML;
+  const blob=new Blob([html],{type:'text/html;charset=utf-8'});
+  const url=URL.createObjectURL(blob);const a=document.createElement('a');
+  a.href=url;a.download='5224-Palatine-RentVsSell-Jul2026.html';
+  document.body.appendChild(a);a.click();document.body.removeChild(a);URL.revokeObjectURL(url);
+  showToast('⬇ Downloaded — ready to share!');
+}
+</script>
+</body>
+</html>
